@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_filters %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h4 mb-0"><i class="fas fa-cube me-2"></i>Registrar nuevo producto</h2>
+        </div>
+        
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            {{ form.nombre|add_class:"form-control" }}
+                            <label for="id_nombre">Nombre</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.tipo|add_class:"form-control" }}
+                            <label for="id_tipo">Tipo</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.precio_unitario|add_class:"form-control" }}
+                            <label for="id_precio_unitario">Precio unitario (S/.)</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.stock|add_class:"form-control" }}
+                            <label for="id_stock">Stock (en unidades)</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            {{ form.marca|add_class:"form-control" }}
+                            <label for="id_marca">Marca</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.ubicacion|add_class:"form-control" }}
+                            <label for="id_ubicacion">Ubicación</label>
+                        </div>
+
+                        <div class="form-check mb-3 mt-2">
+                            {{ form.tiene_precio_paquete|add_class:"form-check-input" }}
+                            <label class="form-check-label" for="id_tiene_precio_paquete">
+                                ¿Tiene precio por paquete?
+                            </label>
+                        </div>
+
+                        <div id="paquete-fields" class="row g-3" style="display: none;">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.unidades_por_paquete|add_class:"form-control" }}
+                                    <label for="id_unidades_por_paquete">Unidades por paquete</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="paquete-fields2" class="row g-3" style="display: none;">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.precio_paquete|add_class:"form-control" }}
+                                    <label for="id_precio_paquete">Precio por paquete (S/.)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_imagen" class="form-label">
+                                <i class="fas fa-camera me-2"></i>Foto del producto
+                            </label>
+                            {{ form.imagen|add_class:"form-control" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_descripcion" class="form-label">
+                        <i class="fas fa-align-left me-2"></i>Descripción
+                    </label>
+                    {{ form.descripcion|add_class:"form-control" }}
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'productos:lista_productos' %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="fas fa-times-circle me-1"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const checkbox = document.getElementById("id_tiene_precio_paquete");
+        const paqueteFields = document.getElementById("paquete-fields");
+        const paqueteFields2 = document.getElementById("paquete-fields2");
+
+        function togglePaqueteFields() {
+            if (checkbox.checked) {
+                paqueteFields.style.display = "flex";
+                paqueteFields2.style.display = "flex";
+            } else {
+                paqueteFields.style.display = "none";
+                paqueteFields2.style.display = "none";
+            }
+        }
+
+        // Ejecutar al cargar y al cambiar
+        togglePaqueteFields();
+        checkbox.addEventListener("change", togglePaqueteFields);
+    });
+</script>
+
+<style>
+    .form-floating > label {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .btn-primary {
+        background-color: #0d6efd;
+        border: none;
+        padding: 10px 20px;
+    }
+
+    .btn-primary:hover {
+        background-color: #0b5ed7;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

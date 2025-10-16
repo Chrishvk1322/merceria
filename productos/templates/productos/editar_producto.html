@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load form_filters %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-lg">
+        <div class="card-header bg-warning text-dark">
+            <h2 class="h4 mb-0"><i class="fas fa-edit me-2"></i>Editar producto</h2>
+        </div>
+
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+
+                        <div class="form-floating mb-3">
+                            {{ form.nombre|add_class:"form-control" }}
+                            <label for="id_nombre">Nombre</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.tipo|add_class:"form-control" }}
+                            <label for="id_tipo">Tipo</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.marca|add_class:"form-control" }}
+                            <label for="id_marca">Marca</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.precio_unitario|add_class:"form-control" }}
+                            <label for="id_precio_unitario">Precio Unitario</label>
+                        </div>
+
+                        {% if form.precio_paquete %}
+                        <div class="form-floating mb-3">
+                            {{ form.precio_paquete|add_class:"form-control" }}
+                            <label for="id_precio_paquete">Precio por Paquete</label>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            {{ form.ubicacion|add_class:"form-control" }}
+                            <label for="id_ubicacion">Ubicación</label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_descripcion" class="form-label"><i class="fas fa-align-left me-2"></i>Descripción</label>
+                            {{ form.descripcion|add_class:"form-control" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                    <a href="{% url 'productos:detalle_producto' producto.pk %}" class="btn btn-outline-secondary me-md-2">
+                        <i class="fas fa-arrow-left me-1"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-1"></i> Guardar cambios
+                    </button>
+                </div>
+            </form>
+            {% if form.errors %}
+            <div class="alert alert-danger mt-3">
+                <strong>Errores al guardar:</strong>
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-floating > label {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+    }
+
+    .btn-warning {
+        background-color: #ffc107;
+        border: none;
+        padding: 10px 20px;
+    }
+
+    .btn-warning:hover {
+        background-color: #e0a800;
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

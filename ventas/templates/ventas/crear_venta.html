@@ -1,0 +1,243 @@
+<!-- ventas/templates/ventas/crear_venta.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Registrar Venta</h2>
+
+    <!-- Input de búsqueda -->
+    <div class="mb-3">
+        <input type="text" id="buscar-producto" class="form-control" placeholder="Buscar producto por nombre o código...">
+        <div id="sugerencias" class="list-group mt-1" style="position: absolute; z-index: 1000;"></div>
+    </div>
+
+    <!-- Tabla dinámica -->
+    <table class="table table-bordered" id="tabla-productos">
+        <thead class="table-dark">
+            <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>¿Por Paquete?</th>
+                <th>Subtotal</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <!-- Descuento -->
+    <div class="mb-3">
+        <label for="descuento" class="form-label">Descuento (S/)</label>
+        <input type="number" id="descuento" class="form-control" value="0">
+    </div>
+
+    <!-- Método de pago -->
+    <div class="mb-3">
+        <label for="metodo_pago" class="form-label">Método de Pago</label>
+        <select id="metodo_pago" class="form-select">
+            <option value="efectivo">Efectivo</option>
+            <option value="yape">Yape</option>
+        </select>
+    </div>
+
+    <!-- Total -->
+    <h4>Total: S/ <span id="total">0.00</span></h4>
+
+    <button id="btn-finalizar" class="btn btn-success mt-3">Finalizar Venta</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("buscar-producto");
+    const sugerencias = document.getElementById("sugerencias");
+    const tablaBody = document.querySelector("#tabla-productos tbody");
+    const descuentoInput = document.getElementById("descuento");
+    const totalSpan = document.getElementById("total");
+
+    // Buscar productos mientras se escribe
+    input.addEventListener("input", function () {
+        const q = input.value;
+        if (q.length < 2) {
+            sugerencias.innerHTML = "";
+            return;
+        }
+
+        fetch(`/ventas/buscar-productos/?q=${q}`)
+            .then(res => res.json())
+            .then(data => {
+                sugerencias.innerHTML = "";
+                data.forEach(prod => {
+                    const item = document.createElement("a");
+                    item.href = "#";
+                    item.className = "list-group-item list-group-item-action";
+                    item.textContent = `${prod.nombre}`;
+                    item.addEventListener("click", () => {
+                        agregarProducto(prod);
+                        input.value = "";
+                        sugerencias.innerHTML = "";
+                    });
+                    sugerencias.appendChild(item);
+                });
+            });
+    });
+
+    // Agregar producto a la tabla (sin restricciones de repetición)
+    function agregarProducto(prod) {
+        const row = document.createElement("tr");
+        row.dataset.productoId = prod.id
+
+        // Precio inicial por unidad
+        let precio = parseFloat(prod.precio_unitario);
+
+        row.innerHTML = `
+            <td>${prod.nombre}</td>
+            <td>
+                <span class="precio">${precio.toFixed(2)}</span>
+            </td>
+            <td><input type="number" class="form-control cantidad" min="1" value="1"></td>
+            <td>
+                ${prod.tiene_precio_paquete ? `
+                    <select class="form-select vendido_por">
+                        <option value="unidad" selected>Unidad</option>
+                        <option value="paquete">Paquete</option>
+                    </select>
+                ` : '---'}
+            </td>
+            <td class="subtotal">0.00</td>
+            <td><button class="btn btn-danger btn-sm eliminar">X</button></td>
+        `;
+
+        tablaBody.appendChild(row);
+        actualizarTotales();
+
+        const cantidadInput = row.querySelector('.cantidad');
+        const tipoSelect = row.querySelector('.vendido_por');
+        const precioSpan = row.querySelector('.precio');
+        const subtotalCell = row.querySelector('.subtotal');
+
+        const actualizarSubtotal = () => {
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const precioActual = parseFloat(precioSpan.textContent);
+            subtotalCell.textContent = (cantidad * precioActual).toFixed(2);
+            actualizarTotales();
+        };
+
+        if (tipoSelect) {
+            tipoSelect.addEventListener('change', () => {
+                if (tipoSelect.value === 'paquete') {
+                    precio = prod.precio_paquete || prod.precio_unitario;
+                } else {
+                    precio = prod.precio_unitario;
+                }
+                precioSpan.textContent = precio.toFixed(2);
+                actualizarSubtotal();
+            });
+        }
+
+        cantidadInput.addEventListener('input', actualizarSubtotal);
+
+        row.querySelector('.eliminar').addEventListener('click', () => {
+            row.remove();
+            actualizarTotales();
+        });
+
+        actualizarSubtotal();  // Calcular al agregar
+    }
+
+    // Actualizar total global
+    function actualizarTotales() {
+        let total = 0;
+        tablaBody.querySelectorAll("tr").forEach(row => {
+            const subtotal = parseFloat(row.querySelector(".subtotal").textContent) || 0;
+            total += subtotal;
+        });
+
+        const descuento = parseFloat(descuentoInput.value) || 0;
+        total = Math.max(total - descuento, 0);
+
+        totalSpan.textContent = total.toFixed(2);
+    }
+
+    descuentoInput.addEventListener('input', actualizarTotales);
+
+    // Finalizar venta
+    document.getElementById("btn-finalizar").addEventListener("click", function () {
+        const rows = document.querySelectorAll("#tabla-productos tbody tr");
+        if (rows.length === 0) {
+            Swal.fire('Error', 'Debe agregar al menos un producto.', 'error');
+            return;
+        }
+
+        const detalles = [];
+        rows.forEach(row => {
+            const nombreProducto = row.cells[0].textContent;
+            const precio = parseFloat(row.querySelector('.precio').textContent);
+            const cantidad = parseInt(row.querySelector('.cantidad').value) || 0;
+            const vendidoPor = row.querySelector('.vendido_por');
+            const tipoVenta = vendidoPor ? vendidoPor.value === "paquete" : false;
+
+            const prod = {
+                nombre: nombreProducto,  // solo para depuración
+                producto_id: row.dataset.productoId,
+                cantidad: cantidad,
+                vendido_por_paquete: tipoVenta,
+                precio_unitario: precio
+            };
+            detalles.push(prod);
+        });
+
+        const data = {
+            metodo_pago: document.getElementById("metodo_pago").value,
+            descuento: parseFloat(document.getElementById("descuento").value) || 0,
+            detalles: detalles
+        };
+
+        fetch("/ventas/registrar/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie('csrftoken')
+            },
+            body: JSON.stringify(data)
+        })
+        .then(async res => {
+            const data = await res.json();
+            if (!res.ok) {
+                // Muestra el mensaje de error personalizado desde el servidor
+                throw new Error(data.error || "No se pudo registrar la venta.");
+            }
+            return data;
+        })
+        .then(data => {
+            Swal.fire('Venta registrada', `Venta #${data.venta_id} guardada exitosamente`, 'success')
+                .then(() => window.location.href = "/productos/");
+        })
+        .catch(err => {
+            console.error(err);
+            Swal.fire('Error', err.message, 'error');
+        });
+    });
+
+    // Obtener token CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === name + "=") {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+
+{% endblock %}

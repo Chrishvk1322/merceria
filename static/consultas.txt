@@ -1,0 +1,8 @@
+## Agregar valores en masa
+insert into productos_producto (codigo, nombre, tipo, marca, descripcion, precio_unitario, tiene_precio_paquete, precio_paquete, unidades_por_paquete, stock)
+VALUES
+	('P0114', 'Lana Rayito Jumbo - Lila', 'Lana', 'Rayito Jumbo', 'Lana Rayito Jumbo - Lila - 0079', 6, true, 26.00, 5, 0),
+
+## Instalar 
+python -m venv venv
+pip install -r .\requirements.txt

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h3>Reposición del día {{ fecha|date:"d/m/Y" }}</h3>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>Producto</th>
+            <th>Cantidad Agregada</th>
+            <th>Observación</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for mov in movimientos %}
+        <tr>
+            <td>{{ mov.producto.nombre }}</td>
+            <td class="text-success">{{ mov.cantidad }}</td>
+            <td>{{ mov.observacion }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No se registraron ingresos este día.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'reportes:reposiciones' %}" class="btn btn-secondary">← Volver al historial</a>
+{% endblock %}

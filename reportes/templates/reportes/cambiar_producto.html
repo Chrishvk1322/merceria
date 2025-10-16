@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h4>Cambiar producto de la venta</h4>
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3 position-relative">
+            <label for="buscador_producto">Seleccione un producto</label>
+            <input type="text" id="buscador_producto" class="form-control" placeholder="Buscar producto..." autocomplete="off">
+            <div id="sugerencias" class="list-group mt-1" style="position: absolute; z-index: 1000;"></div>
+            <input type="hidden" name="nuevo_producto" id="id_nuevo_producto">
+        </div>
+
+        {{ form.vendido_por_paquete.label_tag }}
+        {{ form.vendido_por_paquete }}
+        <br><br>
+        {{ form.cantidad.label_tag }}
+        {{ form.cantidad }}
+
+        <input type="hidden" name="detalle_venta_id" value="{{ detalle.id }}">
+
+        <br>
+        <button type="submit" class="btn btn-primary mt-3">Guardar cambio</button>
+        <a href="{% url 'reportes:detalle_venta' detalle.venta.id %}" class="btn btn-secondary mt-3">Cancelar</a>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('buscador_producto');
+    const sugerenciasDiv = document.getElementById('sugerencias');
+    const hiddenIdInput = document.getElementById('id_nuevo_producto');
+
+    input.addEventListener('input', function () {
+        const query = input.value.trim();
+
+        if (query.length === 0) {
+            sugerenciasDiv.innerHTML = '';
+            return;
+        }
+
+        fetch(`/ventas/buscar-productos/?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                sugerenciasDiv.innerHTML = '';
+
+                data.forEach(producto => {
+                    const item = document.createElement('button');
+                    item.classList.add('list-group-item', 'list-group-item-action');
+                    item.textContent = `${producto.nombre} (${producto.codigo})`;
+                    item.addEventListener('click', function () {
+                        input.value = producto.nombre;
+                        hiddenIdInput.value = producto.id;
+                        sugerenciasDiv.innerHTML = '';
+                    });
+                    sugerenciasDiv.appendChild(item);
+                });
+            });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!sugerenciasDiv.contains(e.target) && e.target !== input) {
+            sugerenciasDiv.innerHTML = '';
+        }
+    });
+});
+
+</script>
+
+
+{% if error_stock %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+Swal.fire({
+    icon: 'error',
+    title: 'Error de stock',
+    text: '{{ error_stock }}',
+    confirmButtonText: 'Entendido'
+});
+</script>
+{% endif %}
+
+{% endblock %}

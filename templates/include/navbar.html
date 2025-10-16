@@ -1,0 +1,45 @@
+<nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #0d47a1; font-size: 1.1rem;">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="#" style="font-size: 1.4rem;">La Tarmeñita</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item mx-2">
+          <a class="nav-link px-3 py-2 rounded hover-effect" href="{% url 'core:dashboard' %}">
+            <i class="fas fa-home me-2"></i>Inicio
+          </a>
+        </li>
+        <li class="nav-item mx-2">
+          <a class="nav-link px-3 py-2 rounded hover-effect" href="{% url 'productos:lista_productos' %}">
+            <i class="fas fa-box-open me-2"></i>Productos
+          </a>
+        </li>
+        <li class="nav-item mx-2">
+          <a class="nav-link px-3 py-2 rounded hover-effect" href="{% url 'ventas:crear_venta' %}">
+            <i class="fas fa-shopping-cart me-2"></i>Ventas
+          </a>
+        </li>
+        <li class="nav-item mx-2">
+          <a class="nav-link px-3 py-2 rounded hover-effect" href="{% url 'reportes:reporte_ventas' %}">
+            <i class="fas fa-chart-bar me-2"></i>Reportes
+          </a>
+        </li>
+        <li class="nav-item mx-2">
+          <a class="nav-link px-3 py-2 rounded hover-effect" href="{% url 'yape:listar_yapeos' %}">
+            <i class="fas fa-wallet me-2"></i>Yape
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .hover-effect:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
+  }
+</style>

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load tz %}
+{% now "U" as now %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        {% for message in messages %}
+        Swal.fire({
+            icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+            title: "{{ message|escapejs }}",
+            showConfirmButton: false,
+            timer: 4000
+        });
+        {% endfor %}
+    });
+</script>
+
+<div class="container py-4">
+    <h3>Detalle de Venta #{{ venta.id }}</h3>
+    <p><strong>Fecha:</strong> {{ venta.fecha|date:"d/m/Y H:i" }}</p>
+    <p><strong>Método de Pago:</strong> {{ venta.get_metodo_pago_display }}</p>
+    
+    <hr>
+    
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio Unitario</th>
+                <th>Cantidad</th>
+                <th>¿Por Paquete?</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detalle in detalles %}
+            <tr>
+                <td>{{ detalle.producto.nombre }}</td>
+                <td>S/ {{ detalle.precio_unitario }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>{{ detalle.vendido_por_paquete|yesno:"Sí,No" }}</td>
+                <td>S/ {{ detalle.subtotal }}</td>
+                <td>
+                    {% if detalle.puede_cambiar %}
+                    <a href="{% url 'reportes:cambiar_producto' detalle.id %}" class="btn btn-sm btn-outline-primary">Cambiar</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Descuento:</strong> S/ {{ venta.descuento }}</p>
+    <p><strong>Total Final:</strong> S/ {{ venta.total_con_descuento }}</p>
+
+    <a href="{% url 'reportes:reporte_ventas' %}" class="btn btn-secondary mt-3">Volver</a>
+</div>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if messages %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        {% for message in messages %}
+        Swal.fire({
+            icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+            title: "{{ message|escapejs }}",
+            showConfirmButton: false,
+            timer: 4000
+        });
+        {% endfor %}
+    });
+</script>
+{% endif %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Listado de Productos</h2>
+        <a href="{% url 'productos:registrar_producto' %}" class="btn btn-success btn-lg shadow-sm">
+            <i class="fas fa-plus-circle me-2"></i>Nuevo producto
+        </a>
+    </div>
+
+    <!-- Nuevo input de búsqueda-->
+    <div class="mb-3 position-relative">
+        <input type="text" id="buscar-producto" class="form-control" placeholder="Buscar por nombre o código...">
+        <div id="sugerencias" class="list-group mt-1 position-absolute w-100" style="z-index: 1000;"></div>
+    </div>
+
+
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Precio</th>
+                <th>Precio por paquete</th>
+                <th>Stock</th>
+                <!--<th>Ubicación</th>-->
+                <th>Imagen</th>
+                <th>Revisar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for producto in page_obj %}
+            <tr>
+                <td>{{ producto.codigo|default:"—" }}</td>
+                <td>{{ producto.nombre }}</td>
+                <td>S/. {{ producto.precio_unitario }}</td>
+                <td>
+                    {% if producto.tiene_precio_paquete %}
+                        S/ {{ producto.precio_paquete }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>{{ producto.stock_en_paquetes_y_unidades }}</td>
+                <!--<td>{{ producto.ubicacion|default:"—" }}</td>-->
+                <td>
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="Imagen" width="60">
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'productos:detalle_producto' producto.pk %}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Ver
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center">No hay productos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% if page_obj.has_other_pages %}
+<nav class="custom-pagination mt-4" aria-label="Paginación personalizada">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">&laquo; Anterior</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">&laquo; Anterior</span>
+            </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+                <li class="page-item active" aria-current="page">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+            {% elif num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&q={{ query }}">{{ num }}</a>
+                </li>
+            {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&q={{ query }}">{{ num }}</a>
+                </li>
+            {% elif forloop.first or forloop.last %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Siguiente &raquo;</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Siguiente &raquo;</span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<style>
+    .custom-pagination .pagination {
+        margin-top: 1rem;
+        gap: 0.25rem;
+    }
+
+    .custom-pagination .page-item .page-link {
+        background-color: #f8f9fa;
+        color: #0d6efd;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 8px 12px;
+        transition: all 0.3s ease;
+    }
+
+    .custom-pagination .page-item.active .page-link {
+        background-color: #0d6efd;
+        color: #fff;
+        border-color: #0d6efd;
+        font-weight: bold;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .custom-pagination .page-item.disabled .page-link {
+        background-color: #e9ecef;
+        color: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .custom-pagination .page-link:hover {
+        background-color: #e2e6ea;
+        color: #0b5ed7;
+    }
+    
+    .input-group input {
+        border-radius: 8px 0 0 8px;
+    }
+
+    .input-group .btn {
+        border-radius: 0 8px 8px 0;
+    }
+
+    .input-group .btn:hover {
+        transform: translateY(-1px);
+    }
+</style>
+</div>
+<!-- jQuery UI para autocompletado -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    const $input = $('#buscar-producto');
+    const $sugerencias = $('#sugerencias');
+
+    $input.on('input', function () {
+        const query = $(this).val().trim();
+
+        if (query.length === 0) {
+            $sugerencias.empty();
+            return;
+        }
+
+        fetch(`/ventas/buscar-productos/?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                $sugerencias.empty();
+                if (data.length === 0) {
+                    $sugerencias.append('<div class="list-group-item disabled">Sin resultados</div>');
+                } else {
+                    data.forEach(producto => {
+                        const item = $(`<a href="#" class="list-group-item list-group-item-action">${producto.nombre}</a>`);
+                        item.on('click', function (e) {
+                            e.preventDefault();
+                            // Aquí defines lo que ocurre al hacer clic en un resultado
+                            window.location.href = `/productos/${producto.id}`; // ejemplo
+                        });
+                        $sugerencias.append(item);
+                    });
+                }
+            });
+    });
+
+    // Ocultar sugerencias si se hace clic fuera
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#buscar-producto, #sugerencias').length) {
+            $sugerencias.empty();
+        }
+    });
+});
+</script>
+{% endblock %}

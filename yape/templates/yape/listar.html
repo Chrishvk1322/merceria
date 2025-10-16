@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Pagos recibidos en Yape</h2>
+
+{% if error %}
+  <p style="color: red;">Error: {{ error }}</p>
+{% endif %}
+
+<table id="tabla-yape" class="table table-striped table-bordered align-middle">
+  <thead class="table-dark">
+    <tr>
+      <th>Fecha</th>
+      <th>Nombre</th>
+      <th>Monto</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for pago in pagos %}
+    <tr {% if forloop.first %}class="highlight"{% endif %}>
+      <td>{{ pago.Fecha }}</td>
+      <td>{{ pago.Nombre }}</td>
+      <td>S/. {{ pago.Monto }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="3">No hay pagos registrados.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  async function cargarYapeos() {
+    try {
+      const response = await fetch("{% url 'yape:listar_yapeos_api' %}");
+      const data = await response.json();
+
+      if (data.pagos) {
+        const tbody = document.querySelector("#tabla-yape tbody");
+        tbody.innerHTML = "";
+
+        data.pagos.forEach((pago, index) => {
+          const fila = document.createElement("tr");
+
+          if (index === 0) {
+            fila.classList.add("highlight");
+          }
+
+          fila.innerHTML = `
+            <td>${pago.Fecha || ''}</td>
+            <td>${pago.Nombre || ''}</td>
+            <td>S/. ${pago.Monto || ''}</td>
+          `;
+          tbody.appendChild(fila);
+        });
+      }
+    } catch (error) {
+      console.error("Error al cargar yapeos:", error);
+    }
+  }
+
+  // Cargar al entrar
+  cargarYapeos();
+
+  // Actualizar cada 3 segundos
+  const intervalo = setInterval(cargarYapeos, 3000);
+
+  // Detener al salir
+  window.addEventListener("beforeunload", () => clearInterval(intervalo));
+</script>
+
+<style>
+  /* Destacar el pago más reciente */
+  #tabla-yape tbody tr.highlight {
+    font-size: 1.2rem !important;
+    font-weight: bold !important;
+    background-color: #c8e6c9 !important; /* Verde suave */
+    color: #1b5e20 !important; /* Verde oscuro */
+  }
+</style>
+
+{% endblock %}

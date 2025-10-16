@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm p-4">
+        {% if messages %}
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                {% for message in messages %}
+                    Swal.fire({
+                        icon: "{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}error{% else %}info{% endif %}",
+                        title: "{{ message|escapejs }}",
+                        showConfirmButton: false,
+                        timer: 4000
+                    });
+                {% endfor %}
+            });
+        </script>
+        {% endif %}
+        <h2 class="mb-3">{{ producto.nombre }}</h2>
+
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Código:</strong> {{ producto.codigo }}</p>
+                <p><strong>Tipo:</strong> {{ producto.tipo }}</p>
+                <p><strong>Marca:</strong> {{ producto.marca }}</p>
+                <p><strong>Precio unitario:</strong> S/ {{ producto.precio_unitario }}</p>
+                
+                {% if producto.tiene_precio_paquete %}
+                    <p><strong>Precio por paquete:</strong> S/ {{ producto.precio_paquete }}</p>
+                    <p><strong>Unidades por paquete:</strong> {{ producto.unidades_por_paquete }}</p>
+                {% endif %}
+
+                <p><strong>Stock:</strong> {{ producto.stock_en_paquetes_y_unidades }}</p>
+                <p><strong>Ubicación:</strong> {{ producto.ubicacion }}</p>
+                <p><strong>Descripción:</strong> {{ producto.descripcion }}</p>
+            </div>
+
+            <div class="col-md-6">
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-fluid rounded">
+                {% else %}
+                    <p class="text-muted">Sin imagen</p>
+                {% endif %}
+            </div>
+        </div>
+
+        
+        
+        <div class="d-flex justify-content-end my-3 gap-2">
+            <!-- Botón agregar stock -->
+            <a href="{% url 'productos:agregar_stock' producto.pk %}" class="btn btn-success mt-4">
+                <i class="fas fa-plus-circle me-1"></i> Agregar Stock
+            <!-- Botón editar -->
+            <a href="{% url 'productos:editar_producto' producto.pk %}" class="btn btn-warning mt-4">
+                <i class="fas fa-edit me-1"></i> Editar
+            </a>
+            <!-- Botón de eliminar con SweetAlert2 -->
+            <form id="form-eliminar" method="post" action="{% url 'productos:eliminar_producto' producto.pk %}" style="display: none;">
+                {% csrf_token %}
+            </form>
+
+            <button class="btn btn-danger mt-4" id="btn-eliminar">
+                <i class="fas fa-trash-alt"></i> Eliminar
+            </button>
+
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const btnEliminar = document.getElementById("btn-eliminar");
+                    const formEliminar = document.getElementById("form-eliminar");
+
+                    btnEliminar.addEventListener("click", function (e) {
+                        e.preventDefault();
+
+                        Swal.fire({
+                            title: '¿Estás seguro?',
+                            text: "Esta acción no se puede deshacer.",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#d33',
+                            cancelButtonColor: '#6c757d',
+                            confirmButtonText: 'Sí, eliminar',
+                            cancelButtonText: 'Cancelar'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                formEliminar.submit();
+                            }
+                        });
+                    });
+                });
+            </script>
+            <!-- Botón cancelar -->
+            <a href="{% url 'productos:lista_productos' %}" class="btn btn-outline-secondary mt-4">
+                <i class="fas fa-arrow-left me-1"></i> Volver a la lista
+            </a>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

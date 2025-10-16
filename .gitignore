@@ -1,0 +1,27 @@
+# Entornos virtuales
+venv/
+.env
+
+# Archivos de Python compilados
+__pycache__/
+*.pyc
+
+# Base de datos
+db.sqlite3
+
+# Archivos de medios subidos por el usuario
+media/
+
+# Archivos estáticos recolectados
+staticfiles/
+
+# Archivos sensibles
+credentials.json
+
+# Archivos de sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de IDE
+.vscode/
+.idea/

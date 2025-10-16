@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h3>Historial de Reposición de Productos</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Total de Unidades</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dia in page_obj %}
+        <tr>
+            <td>{{ dia.fecha_solo_dia|date:"d/m/Y" }}</td>
+            <td>{{ dia.total }}</td>
+            <td>
+                <a href="{% url 'reportes:detalle_reposicion' dia.fecha_solo_dia %}" class="btn btn-sm btn-info">
+                    Ver detalle
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No hay registros de reposiciones.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Navegación de paginación -->
+{% if page_obj.has_other_pages %}
+<nav>
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?page=1">&laquo; Primera</a>
+    </li>
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+    </li>
+    {% endif %}
+
+    <li class="page-item active">
+      <a class="page-link" href="#">{{ page_obj.number }}</a>
+    </li>
+
+    {% if page_obj.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+    </li>
+    <li class="page-item">
+      <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última &raquo;</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+<a href="{% url 'reportes:reporte_ventas' %}" class="btn btn-secondary mt-3">← Volver al reporte de ventas</a>
+{% endblock %}
