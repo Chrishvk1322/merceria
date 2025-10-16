@@ -8,13 +8,13 @@ Este es un sistema de punto de venta (POS) y gestión de inventario desarrollado
 *   Control de Inventario (Stock)
 *   Registro de Ventas
 *   Reportes de Ventas e Historial
-*   Integración con Yape para pagos
+*   Integración con Yape para pagos (no oficial)
 
 ## Prerrequisitos
 
-Asegúrate de tener instalado Python 3 en tu sistema.
+Python 3 en el sistema o en un entorno virtual.
 
-## Instalación y Puesta en Marcha
+## Instalación
 
 Sigue estos pasos para configurar el entorno de desarrollo local.
 
